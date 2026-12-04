@@ -1,19 +1,27 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { DISCIPLINES, EDUCATION, EXPERIENCES } from "@/data/portfolio";
 import { ProjectVisualCanvas, StudyVariant } from "@/components/graphics/ProjectVisualEngine";
 
-const GALLERY_TOP: { title: string; subtitle: string; variant: StudyVariant }[] = [
+type GalleryItem = {
+  title: string;
+  subtitle: string;
+  variant: StudyVariant;
+};
+
+const GALLERY_TOP: GalleryItem[] = [
   { title: "Cure Culture", subtitle: "Health GenAI & GCP", variant: "cure" },
   { title: "RAG Vector Space", subtitle: "pgvector & LangChain", variant: "rag" },
   { title: "Mizzou PyTorch", subtitle: "+15% Accuracy / -20% Time", variant: "mizzou" },
   { title: "SGChain Neural Graph", subtitle: "92% DDoS Detection", variant: "sgchain" },
 ];
 
-const GALLERY_BOTTOM: { title: string; subtitle: string; variant: StudyVariant }[] = [
+const GALLERY_BOTTOM: GalleryItem[] = [
   { title: "OpenCV Face Mesh", subtitle: "68-Point Landmark Match", variant: "attendance" },
   { title: "Remote Raise MERN", subtitle: "1,500+ MAU · -25% Latency", variant: "mern" },
   { title: "Supraja OWASP", subtitle: "-50% Security Audit", variant: "owasp" },
@@ -27,6 +35,130 @@ const ROLE_TEXT_VARS = [
   "var(--color-accent-jade)",
   "var(--color-accent-vermilion)",
 ];
+
+function GalleryTrackRow({
+  items,
+  scrollYProgress,
+  direction,
+}: {
+  items: GalleryItem[];
+  scrollYProgress: MotionValue<number>;
+  direction: 1 | -1;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  const prevProgressRef = useRef<number>(0);
+  const virtualScrollRef = useRef<number>(0);
+  const lastWrittenRef = useRef<number>(0);
+  const dragStateRef = useRef<{ active: boolean; startX: number; startScrollLeft: number }>({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+  });
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    prevProgressRef.current = scrollYProgress.get();
+
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const initialLeft = direction === -1 ? Math.round(Math.min(maxScroll * 0.75, 190)) : 0;
+    el.scrollLeft = initialLeft;
+    virtualScrollRef.current = el.scrollLeft;
+    lastWrittenRef.current = el.scrollLeft;
+  }, [direction, scrollYProgress]);
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const el = trackRef.current;
+    if (!el || reducedMotion || dragStateRef.current.active) {
+      prevProgressRef.current = latest;
+      return;
+    }
+
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) {
+      prevProgressRef.current = latest;
+      return;
+    }
+
+    const deltaProgress = latest - prevProgressRef.current;
+    prevProgressRef.current = latest;
+
+    if (Math.abs(el.scrollLeft - lastWrittenRef.current) > 1.5) {
+      virtualScrollRef.current = el.scrollLeft;
+    }
+
+    const travelPx = Math.min(maxScroll, 220);
+    const nextScroll = Math.max(
+      0,
+      Math.min(maxScroll, virtualScrollRef.current + deltaProgress * travelPx * direction)
+    );
+    virtualScrollRef.current = nextScroll;
+    el.scrollLeft = nextScroll;
+    lastWrittenRef.current = el.scrollLeft;
+  });
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const el = trackRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+    };
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active || e.pointerType !== "mouse") return;
+    const el = trackRef.current;
+    if (!el) return;
+    const nextLeft = dragStateRef.current.startScrollLeft - (e.clientX - dragStateRef.current.startX);
+    el.scrollLeft = nextLeft;
+    virtualScrollRef.current = el.scrollLeft;
+    lastWrittenRef.current = el.scrollLeft;
+  };
+
+  const endMouseDrag = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    const el = trackRef.current;
+    if (el) {
+      virtualScrollRef.current = el.scrollLeft;
+      lastWrittenRef.current = el.scrollLeft;
+      if (el.hasPointerCapture(e.pointerId)) {
+        el.releasePointerCapture(e.pointerId);
+      }
+    }
+  };
+
+  return (
+    <div
+      ref={trackRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endMouseDrag}
+      onPointerCancel={endMouseDrag}
+      className="cursor-grab overflow-x-auto select-none active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <div className="flex w-max gap-6 px-6 sm:px-10 lg:px-14">
+        {items.map((item) => (
+          <div
+            key={item.title}
+            className="relative h-52 w-[76vw] min-w-[270px] shrink-0 overflow-hidden rounded-sm border border-dark-hairline sm:h-64 sm:w-[32vw] sm:min-w-[320px] lg:w-[27vw]"
+          >
+            <ProjectVisualCanvas variant={item.variant} compact />
+            <div className="absolute inset-x-0 bottom-0 flex items-baseline justify-between bg-charcoal/88 px-4 py-2.5 text-chalk backdrop-blur-xs">
+              <span className="font-display text-sm font-semibold">{item.title}</span>
+              <span className="text-xs text-chalk-muted">{item.subtitle}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function ParallaxExperienceSection() {
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -43,9 +175,6 @@ export function ParallaxExperienceSection() {
     offset: ["start end", "end start"],
   });
 
-  const xTop = useTransform(scrollYProgress, [0, 1], [-80, 140]);
-  const xBottom = useTransform(scrollYProgress, [0, 1], [120, -110]);
-
   return (
     <section className="bg-sage-stone text-ink">
       {/* Dual Opposite-Scrolling Colorful Engineering Visualization Strip */}
@@ -57,35 +186,8 @@ export function ParallaxExperienceSection() {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-6"
         >
-          <motion.div style={{ x: xTop }} className="flex gap-6 px-6 will-change-transform">
-            {GALLERY_TOP.map((item) => (
-              <div
-                key={item.title}
-                className="relative h-52 w-72 shrink-0 overflow-hidden rounded-sm border border-dark-hairline sm:h-64 sm:w-[25vw] sm:min-w-[320px]"
-              >
-                <ProjectVisualCanvas variant={item.variant} compact />
-                <div className="absolute inset-x-0 bottom-0 flex items-baseline justify-between bg-charcoal/88 px-4 py-2.5 text-chalk backdrop-blur-xs">
-                  <span className="font-display text-sm font-semibold">{item.title}</span>
-                  <span className="text-xs text-chalk-muted">{item.subtitle}</span>
-                </div>
-              </div>
-            ))}
-          </motion.div>
-
-          <motion.div style={{ x: xBottom }} className="flex gap-6 px-6 will-change-transform">
-            {GALLERY_BOTTOM.map((item) => (
-              <div
-                key={item.title}
-                className="relative h-52 w-72 shrink-0 overflow-hidden rounded-sm border border-dark-hairline sm:h-64 sm:w-[25vw] sm:min-w-[320px]"
-              >
-                <ProjectVisualCanvas variant={item.variant} compact />
-                <div className="absolute inset-x-0 bottom-0 flex items-baseline justify-between bg-charcoal/88 px-4 py-2.5 text-chalk backdrop-blur-xs">
-                  <span className="font-display text-sm font-semibold">{item.title}</span>
-                  <span className="text-xs text-chalk-muted">{item.subtitle}</span>
-                </div>
-              </div>
-            ))}
-          </motion.div>
+          <GalleryTrackRow items={GALLERY_TOP} scrollYProgress={scrollYProgress} direction={1} />
+          <GalleryTrackRow items={GALLERY_BOTTOM} scrollYProgress={scrollYProgress} direction={-1} />
         </motion.div>
       </div>
 
