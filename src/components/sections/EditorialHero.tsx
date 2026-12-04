@@ -20,13 +20,11 @@ import { scrollToSection } from "@/lib/scroll";
 const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const PORTRAIT_CORNERS = [
-  { pos: "-left-2 -top-2 border-l-2 border-t-2", dx: -1, dy: -1 },
-  { pos: "-right-2 -top-2 border-r-2 border-t-2", dx: 1, dy: -1 },
-  { pos: "-left-2 -bottom-2 border-l-2 border-b-2", dx: -1, dy: 1 },
-  { pos: "-right-2 -bottom-2 border-r-2 border-b-2", dx: 1, dy: 1 },
+  "-left-2 -top-2 border-l-2 border-t-2",
+  "-right-2 -top-2 border-r-2 border-t-2",
+  "-left-2 -bottom-2 border-l-2 border-b-2",
+  "-right-2 -bottom-2 border-r-2 border-b-2",
 ] as const;
-
-const HEART_PULSE_TIMES = [0, 0.14, 0.28, 0.42, 0.64, 1];
 
 const HERO_CONTOURS = [
   {
@@ -424,30 +422,15 @@ export function EditorialHero() {
           {/* Right Centerpiece WebGL GLSL Liquid Shader Portrait */}
           <motion.div
             style={{ y: portraitY }}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: "some" }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 lg:pl-6"
           >
             <div className="relative mx-auto w-full max-w-[540px]">
-              {/* Heart-pulse Swiss architectural registration corners moving outward and inward */}
-              {PORTRAIT_CORNERS.map((corner, idx) => (
-                <motion.span
+              {/* Steady Swiss architectural registration corners */}
+              {PORTRAIT_CORNERS.map((cornerClass, idx) => (
+                <span
                   key={idx}
                   aria-hidden="true"
-                  animate={{
-                    x: [0, corner.dx * 7, corner.dx * 1.5, corner.dx * 5, 0, 0],
-                    y: [0, corner.dy * 7, corner.dy * 1.5, corner.dy * 5, 0, 0],
-                    opacity: [0.68, 1, 0.78, 0.98, 0.68, 0.68],
-                  }}
-                  transition={{
-                    duration: 1.7,
-                    times: HEART_PULSE_TIMES,
-                    ease: "easeInOut",
-                    repeat: Infinity,
-                  }}
-                  className={`pointer-events-none hidden sm:block absolute h-3 w-3 ${corner.pos} border-cobalt/75 dark:border-[#809BFF]/80`}
+                  className={`pointer-events-none hidden sm:block absolute h-3 w-3 ${cornerClass} border-cobalt/75 dark:border-[#809BFF]/80`}
                 />
               ))}
 

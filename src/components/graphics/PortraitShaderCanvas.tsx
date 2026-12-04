@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import * as THREE from "three";
 
@@ -11,17 +11,20 @@ const PERMANENT_OFFSET_Y = 0.04;
 
 /**
  * Permanent WebGL GLSL Liquid Shader Portrait Canvas.
- * Renders /portrait.jpg with Zoom 1.08x, Pan X 3, Pan Y 4, cursor-reactive damped liquid ripple
- * & prism edge refraction, plus subtle 3D Framer Motion spring tilt.
+ * Renders /portrait.jpg with staggered horizontal strip reveal, Zoom 1.08x, Pan X 3%, Pan Y 4%,
+ * cursor-reactive damped liquid ripple, subtle 3D tilt, and automatic <img> fallback.
  */
 export function PortraitShaderCanvas() {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
+  const [webglReady, setWebglReady] = useState(false);
+  const [webglLost, setWebglLost] = useState(false);
 
   const mx = useMotionValue(0.5);
   const my = useMotionValue(0.5);
-  const sx = useSpring(mx, { stiffness: 180, damping: 24 });
-  const sy = useSpring(my, { stiffness: 180, damping: 24 });
+  const sx = useSpring(mx, { stiffness: 180, damping: 28 });
+  const sy = useSpring(my, { stiffness: 180, damping: 28 });
   const rotateY = useTransform(sx, [0, 1], [-6, 6]);
   const rotateX = useTransform(sy, [0, 1], [6, -6]);
 
@@ -38,24 +41,37 @@ export function PortraitShaderCanvas() {
     if (!host) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      const raf = requestAnimationFrame(() => setWebglLost(true));
+      return () => cancelAnimationFrame(raf);
+    }
+
     let rafId = 0;
+    let isDisposed = false;
+    let rendererInstance: THREE.WebGLRenderer | null = null;
+    let loadedTex: THREE.Texture | null = null;
 
     try {
       const scene = new THREE.Scene();
       const width = host.clientWidth || 440;
       const height = host.clientHeight || 540;
 
-      const rendererInstance = new THREE.WebGLRenderer({
+      rendererInstance = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
-        powerPreference: "high-performance",
+        powerPreference: "default",
       });
       rendererInstance.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       rendererInstance.setSize(width, height);
       rendererInstance.setClearColor(0x000000, 0);
 
+      const canvas = rendererInstance.domElement;
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+      canvas.style.display = "block";
+
       host.innerHTML = "";
-      host.appendChild(rendererInstance.domElement);
+      host.appendChild(canvas);
 
       const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       const planeGeo = new THREE.PlaneGeometry(2, 2);
@@ -72,7 +88,7 @@ export function PortraitShaderCanvas() {
         uTime: { value: 0 },
         uZoom: { value: PERMANENT_ZOOM },
         uOffset: { value: new THREE.Vector2(PERMANENT_OFFSET_X, PERMANENT_OFFSET_Y) },
-        uAssemble: { value: prefersReduced ? 1 : 0 },
+        uAssemble: { value: 0 },
       };
 
       const shaderMat = new THREE.ShaderMaterial({
@@ -115,7 +131,7 @@ export function PortraitShaderCanvas() {
 
             vec2 uv = vUv;
 
-            // Staggered horizontal strips slide from alternating sides and lock cleanly together
+            // Staggered horizontal strips slide from alternating sides and lock cleanly together once
             if (uAssemble < 0.999) {
               float strips = 10.0;
               float row = floor(clamp(1.0 - uv.y, 0.0, 0.9999) * strips);
@@ -152,115 +168,189 @@ export function PortraitShaderCanvas() {
       const quad = new THREE.Mesh(planeGeo, shaderMat);
       scene.add(quad);
 
-      let assembleStartMs: number | null = prefersReduced ? 0 : null;
+      let assembleStartMs: number | null = null;
+      let hasAssembledOnce = false;
       let isVisible = true;
+      let isContextLost = false;
+      let loopActive = false;
       const ASSEMBLE_DURATION_MS = 1050;
 
-      const beginAssembleIfReady = () => {
-        if (prefersReduced || assembleStartMs !== null || !isVisible) return;
-        const win = window as Window & { __hmPreloaderOpen?: boolean };
-        if (!win.__hmPreloaderOpen && uniforms.uHasTex.value > 0.5) {
-          assembleStartMs = performance.now();
+      const timer = new THREE.Timer();
+      timer.connect(document);
+
+      const renderFrame = (timestamp?: number) => {
+        if (isDisposed || isContextLost || !rendererInstance) return;
+        timer.update(timestamp);
+        const t = timer.getElapsed();
+        const p = pointerStateRef.current;
+
+        p.velocity *= 0.92;
+        if (p.velocity < 0.0005) p.velocity = 0;
+
+        const targetHover = p.hovered ? 1 : 0;
+        p.hoverMix += (targetHover - p.hoverMix) * 0.14;
+        if (!p.hovered && p.hoverMix < 0.002) p.hoverMix = 0;
+
+        uniforms.uTime.value = t;
+        uniforms.uMouse.value.set(p.x, p.y);
+        uniforms.uVelocity.value = p.velocity;
+        uniforms.uHover.value = p.hoverMix;
+
+        if (!hasAssembledOnce) {
+          const win = window as Window & { __hmPreloaderOpen?: boolean };
+          if (assembleStartMs === null && !win.__hmPreloaderOpen && uniforms.uHasTex.value > 0.5) {
+            assembleStartMs = performance.now();
+          }
+          if (assembleStartMs !== null) {
+            const elapsed = performance.now() - assembleStartMs;
+            const progress = Math.min(1, elapsed / ASSEMBLE_DURATION_MS);
+            uniforms.uAssemble.value = progress;
+            if (progress >= 1) {
+              hasAssembledOnce = true;
+            }
+          }
+        } else {
+          uniforms.uAssemble.value = 1;
+        }
+
+        rendererInstance.render(scene, camera);
+      };
+
+      const renderLoop = (timestamp?: number) => {
+        if (isDisposed || !loopActive || isContextLost) return;
+        renderFrame(timestamp);
+
+        const p = pointerStateRef.current;
+        const assembling = !hasAssembledOnce;
+        const hovering = p.hovered || p.hoverMix > 0 || p.velocity > 0;
+
+        if (isVisible && (assembling || hovering)) {
+          rafId = requestAnimationFrame(renderLoop);
+        } else {
+          loopActive = false;
+          rafId = 0;
         }
       };
+
+      const ensureLoopRunning = () => {
+        if (isDisposed || isContextLost || loopActive) return;
+        loopActive = true;
+        rafId = requestAnimationFrame(renderLoop);
+      };
+
+      wakeLoopRef.current = ensureLoopRunning;
 
       const io = new IntersectionObserver(
         (entries) => {
           const entry = entries[0];
           if (!entry) return;
+          isVisible = entry.isIntersecting;
           if (entry.isIntersecting) {
-            isVisible = true;
-            beginAssembleIfReady();
-          } else {
-            isVisible = false;
-            if (!prefersReduced) {
-              assembleStartMs = null;
-              uniforms.uAssemble.value = 0;
-            }
+            renderFrame();
+            ensureLoopRunning();
           }
         },
-        { threshold: 0.05 }
+        { threshold: 0.01 }
       );
       io.observe(host);
 
       const onPreloaderExit = () => {
-        beginAssembleIfReady();
+        ensureLoopRunning();
       };
       window.addEventListener("hm-preloader-exit", onPreloaderExit);
 
       const fallbackTimer = setTimeout(() => {
-        if (assembleStartMs === null && isVisible && uniforms.uHasTex.value > 0.5) {
+        if (!hasAssembledOnce && assembleStartMs === null && uniforms.uHasTex.value > 0.5) {
           assembleStartMs = performance.now();
         }
+        ensureLoopRunning();
       }, 4600);
 
-      let loadedTex: THREE.Texture | null = null;
-      loader.load(PORTRAIT_SRC, (texture) => {
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        loadedTex = texture;
-        uniforms.uTexture.value = texture;
-        uniforms.uHasTex.value = 1;
-        const img = texture.image as { width?: number; height?: number } | undefined;
-        if (img?.width && img?.height) {
-          uniforms.uTexSize.value.set(img.width, img.height);
+      const handleContextLost = (e: Event) => {
+        e.preventDefault();
+        isContextLost = true;
+        loopActive = false;
+        cancelAnimationFrame(rafId);
+        setWebglLost(true);
+      };
+
+      const handleContextRestored = () => {
+        isContextLost = false;
+        hasAssembledOnce = true;
+        uniforms.uAssemble.value = 1;
+        setWebglLost(false);
+        renderFrame();
+        ensureLoopRunning();
+      };
+
+      canvas.addEventListener("webglcontextlost", handleContextLost);
+      canvas.addEventListener("webglcontextrestored", handleContextRestored);
+
+      loader.load(
+        PORTRAIT_SRC,
+        (texture) => {
+          if (isDisposed) {
+            texture.dispose();
+            return;
+          }
+          texture.minFilter = THREE.LinearFilter;
+          texture.magFilter = THREE.LinearFilter;
+          loadedTex = texture;
+          uniforms.uTexture.value = texture;
+          uniforms.uHasTex.value = 1;
+          const img = texture.image as { width?: number; height?: number } | undefined;
+          if (img?.width && img?.height) {
+            uniforms.uTexSize.value.set(img.width, img.height);
+          }
+          setWebglReady(true);
+          renderFrame();
+          ensureLoopRunning();
+        },
+        undefined,
+        () => {
+          setWebglLost(true);
         }
-        beginAssembleIfReady();
-      });
+      );
 
       const ro = new ResizeObserver(() => {
-        if (!host || !rendererInstance) return;
-        const w = host.clientWidth || 440;
-        const h = host.clientHeight || 540;
-        rendererInstance.setSize(w, h);
+        if (!host || !rendererInstance || isDisposed || isContextLost) return;
+        const w = host.clientWidth;
+        const h = host.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        rendererInstance.setSize(w, h, false);
         uniforms.uResolution.value.set(w, h);
+        renderFrame();
       });
       ro.observe(host);
 
-      const timer = new THREE.Timer();
-      timer.connect(document);
-      const renderLoop = (timestamp?: number) => {
-        timer.update(timestamp);
-        const t = timer.getElapsed();
-        const p = pointerStateRef.current;
-        p.velocity *= 0.92;
-        const targetHover = !prefersReduced && p.hovered ? 1 : 0;
-        p.hoverMix += (targetHover - p.hoverMix) * 0.14;
-        if (!p.hovered && p.hoverMix < 0.002) p.hoverMix = 0;
-        uniforms.uTime.value = prefersReduced ? 0 : t;
-        uniforms.uMouse.value.set(p.x, p.y);
-        uniforms.uVelocity.value = p.velocity;
-        uniforms.uHover.value = p.hoverMix;
-        if (!prefersReduced) {
-          beginAssembleIfReady();
-          if (assembleStartMs !== null && uniforms.uAssemble.value < 1) {
-            const elapsed = performance.now() - assembleStartMs;
-            uniforms.uAssemble.value = Math.min(1, elapsed / ASSEMBLE_DURATION_MS);
-          }
-        }
-        rendererInstance.render(scene, camera);
-        if (!prefersReduced) rafId = requestAnimationFrame(renderLoop);
-      };
-      renderLoop();
+      renderFrame();
+      ensureLoopRunning();
 
       return () => {
+        isDisposed = true;
+        loopActive = false;
+        wakeLoopRef.current = null;
         clearTimeout(fallbackTimer);
         io.disconnect();
         window.removeEventListener("hm-preloader-exit", onPreloaderExit);
+        canvas.removeEventListener("webglcontextlost", handleContextLost);
+        canvas.removeEventListener("webglcontextrestored", handleContextRestored);
         cancelAnimationFrame(rafId);
         timer.dispose();
         ro.disconnect();
         loadedTex?.dispose();
         planeGeo.dispose();
         shaderMat.dispose();
-        rendererInstance.dispose();
+        rendererInstance?.dispose();
       };
     } catch {
-      return undefined;
+      const raf = requestAnimationFrame(() => setWebglLost(true));
+      return () => cancelAnimationFrame(raf);
     }
   }, []);
 
   const updatePointerPos = (e: React.PointerEvent<HTMLDivElement>, resetDelta = false) => {
+    if (e.pointerType === "touch") return;
     const rect = frameRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
@@ -277,24 +367,44 @@ export function PortraitShaderCanvas() {
     pointerStateRef.current.y = ny;
     mx.set(nx);
     my.set(ny);
+    wakeLoopRef.current?.();
   };
+
+  const showFallbackImage = webglLost || !webglReady;
 
   return (
     <motion.div
       ref={frameRef}
       onPointerEnter={(e) => updatePointerPos(e, true)}
       onPointerMove={(e) => updatePointerPos(e, false)}
-      onPointerLeave={() => {
+      onPointerLeave={(e) => {
+        if (e.pointerType === "touch") return;
         pointerStateRef.current.hovered = false;
         mx.set(0.5);
         my.set(0.5);
+        wakeLoopRef.current?.();
       }}
       style={{ rotateX, rotateY, transformStyle: "preserve-3d", perspective: 1000 }}
       role="img"
       aria-label="Hrishith Raj Reddy Malgireddy mountain portrait rendered with interactive WebGL liquid shader"
       className="relative mx-auto aspect-[4/4.35] w-full max-w-[540px] max-h-[34dvh] sm:max-h-[min(560px,60dvh)] overflow-hidden rounded-sm border border-hairline-strong bg-charcoal shadow-xl"
     >
-      <div ref={canvasHostRef} className="absolute inset-0 h-full w-full" />
+      {/* Native fallback ensures mobile phones never display a blank rectangle if WebGL drops or delays */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={PORTRAIT_SRC}
+        alt=""
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.08] translate-x-[3%] -translate-y-[4%] transition-opacity duration-300 ${
+          showFallbackImage ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <div
+        ref={canvasHostRef}
+        className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${
+          webglLost ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      />
     </motion.div>
   );
 }
