@@ -62,7 +62,7 @@ export function PortraitShaderCanvas() {
         powerPreference: "default",
       });
       rendererInstance.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      rendererInstance.setSize(width, height);
+      rendererInstance.setSize(width, height, false);
       rendererInstance.setClearColor(0x000000, 0);
 
       const canvas = rendererInstance.domElement;
@@ -125,7 +125,7 @@ export function PortraitShaderCanvas() {
 
           void main() {
             if (uHasTex < 0.5) {
-              gl_FragColor = vec4(0.11, 0.12, 0.14, 1.0);
+              gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
               return;
             }
 
@@ -221,10 +221,12 @@ export function PortraitShaderCanvas() {
         renderFrame(timestamp);
 
         const p = pointerStateRef.current;
-        const assembling = !hasAssembledOnce;
-        const hovering = p.hovered || p.hoverMix > 0 || p.velocity > 0;
+        const win = window as Window & { __hmPreloaderOpen?: boolean };
+        const awaitingPreloader = !hasAssembledOnce && Boolean(win.__hmPreloaderOpen);
+        const assembling = !hasAssembledOnce && !awaitingPreloader;
+        const hovering = isVisible && (p.hovered || p.hoverMix > 0 || p.velocity > 0);
 
-        if (isVisible && (assembling || hovering)) {
+        if (assembling || hovering) {
           rafId = requestAnimationFrame(renderLoop);
         } else {
           loopActive = false;
@@ -402,7 +404,7 @@ export function PortraitShaderCanvas() {
       <div
         ref={canvasHostRef}
         className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${
-          webglLost ? "opacity-0 pointer-events-none" : "opacity-100"
+          webglReady && !webglLost ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       />
     </motion.div>
