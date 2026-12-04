@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 const GREETINGS = [
   "Hrishith Malgireddy",
-  "Forward Deployed AI",
+  "Forward Deployed AI Engineer",
 ] as const;
 
 const WORD_DURATION_MS = 2000;
@@ -74,9 +74,9 @@ export function Preloader() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.24 }}
-              className="relative z-10 flex items-center gap-3 font-display text-3xl sm:text-5xl font-semibold tracking-tight"
+              className="relative z-10 flex items-center justify-center gap-3 px-6 text-center font-display text-2xl sm:text-5xl font-semibold tracking-tight"
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-cobalt" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-cobalt" />
               <span>{GREETINGS[wordIndex]}</span>
             </motion.div>
           </AnimatePresence>
