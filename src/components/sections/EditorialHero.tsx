@@ -424,7 +424,13 @@ export function EditorialHero() {
             style={{ y: portraitY }}
             className="lg:col-span-6 lg:pl-6"
           >
-            <div className="relative mx-auto w-full max-w-[540px]">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: "some" }}
+              transition={{ duration: 0.52, ease: HERO_EASE }}
+              className="relative mx-auto w-full max-w-[540px]"
+            >
               {/* Steady Swiss architectural registration corners */}
               {PORTRAIT_CORNERS.map((cornerClass, idx) => (
                 <span
@@ -435,7 +441,7 @@ export function EditorialHero() {
               ))}
 
               <PortraitShaderCanvas />
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </div>

@@ -89,6 +89,7 @@ export function PortraitShaderCanvas() {
         uZoom: { value: PERMANENT_ZOOM },
         uOffset: { value: new THREE.Vector2(PERMANENT_OFFSET_X, PERMANENT_OFFSET_Y) },
         uAssemble: { value: 0 },
+        uMaxSlide: { value: 0.92 },
       };
 
       const shaderMat = new THREE.ShaderMaterial({
@@ -112,6 +113,7 @@ export function PortraitShaderCanvas() {
           uniform float uZoom;
           uniform vec2 uOffset;
           uniform float uAssemble;
+          uniform float uMaxSlide;
           varying vec2 vUv;
 
           vec2 coverUv(vec2 uv) {
@@ -140,7 +142,7 @@ export function PortraitShaderCanvas() {
               float inv = 1.0 - stripT;
               float eased = 1.0 - inv * inv * inv * inv;
               float slideDir = mod(row, 2.0) < 0.5 ? -1.0 : 1.0;
-              float slideX = slideDir * (1.0 - eased) * 0.92;
+              float slideX = slideDir * (1.0 - eased) * uMaxSlide;
               uv.x -= slideX;
               if (uv.x < 0.0 || uv.x > 1.0) {
                 gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
@@ -173,7 +175,11 @@ export function PortraitShaderCanvas() {
       let isVisible = true;
       let isContextLost = false;
       let loopActive = false;
-      const ASSEMBLE_DURATION_MS = 1050;
+      const INITIAL_DURATION_MS = 1050;
+      const REPLAY_DURATION_MS = 780;
+      const REPLAY_START_PROGRESS = 0.18;
+      let currentDurationMs = INITIAL_DURATION_MS;
+      let currentStartProgress = 0;
 
       const timer = new THREE.Timer();
       timer.connect(document);
@@ -198,14 +204,16 @@ export function PortraitShaderCanvas() {
 
         if (!hasAssembledOnce) {
           const win = window as Window & { __hmPreloaderOpen?: boolean };
-          if (assembleStartMs === null && !win.__hmPreloaderOpen && uniforms.uHasTex.value > 0.5) {
+          if (assembleStartMs === null && !win.__hmPreloaderOpen && uniforms.uHasTex.value > 0.5 && isVisible) {
             assembleStartMs = performance.now();
           }
           if (assembleStartMs !== null) {
             const elapsed = performance.now() - assembleStartMs;
-            const progress = Math.min(1, elapsed / ASSEMBLE_DURATION_MS);
+            const rawT = Math.min(1, elapsed / currentDurationMs);
+            const progress = currentStartProgress + (1 - currentStartProgress) * rawT;
             uniforms.uAssemble.value = progress;
-            if (progress >= 1) {
+            if (rawT >= 1) {
+              uniforms.uAssemble.value = 1;
               hasAssembledOnce = true;
             }
           }
@@ -223,7 +231,7 @@ export function PortraitShaderCanvas() {
         const p = pointerStateRef.current;
         const win = window as Window & { __hmPreloaderOpen?: boolean };
         const awaitingPreloader = !hasAssembledOnce && Boolean(win.__hmPreloaderOpen);
-        const assembling = !hasAssembledOnce && !awaitingPreloader;
+        const assembling = !hasAssembledOnce && !awaitingPreloader && isVisible;
         const hovering = isVisible && (p.hovered || p.hoverMix > 0 || p.velocity > 0);
 
         if (assembling || hovering) {
@@ -242,19 +250,37 @@ export function PortraitShaderCanvas() {
 
       wakeLoopRef.current = ensureLoopRunning;
 
-      const io = new IntersectionObserver(
+      const enterIo = new IntersectionObserver(
         (entries) => {
           const entry = entries[0];
-          if (!entry) return;
-          isVisible = entry.isIntersecting;
-          if (entry.isIntersecting) {
-            renderFrame();
-            ensureLoopRunning();
-          }
+          if (!entry || !entry.isIntersecting) return;
+          isVisible = true;
+          renderFrame();
+          ensureLoopRunning();
         },
-        { threshold: 0.01 }
+        { threshold: 0.02 }
       );
-      io.observe(host);
+      enterIo.observe(host);
+
+      const resetIo = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry || entry.isIntersecting) return;
+          // Re-arm strip replay once truly offscreen (>= 36px past viewport edge)
+          isVisible = false;
+          hasAssembledOnce = false;
+          assembleStartMs = null;
+          currentDurationMs = REPLAY_DURATION_MS;
+          currentStartProgress = REPLAY_START_PROGRESS;
+          uniforms.uMaxSlide.value = 0.52;
+          uniforms.uAssemble.value = REPLAY_START_PROGRESS;
+          loopActive = false;
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        },
+        { threshold: 0, rootMargin: "36px 0px 36px 0px" }
+      );
+      resetIo.observe(host);
 
       const onPreloaderExit = () => {
         ensureLoopRunning();
@@ -333,7 +359,8 @@ export function PortraitShaderCanvas() {
         loopActive = false;
         wakeLoopRef.current = null;
         clearTimeout(fallbackTimer);
-        io.disconnect();
+        enterIo.disconnect();
+        resetIo.disconnect();
         window.removeEventListener("hm-preloader-exit", onPreloaderExit);
         canvas.removeEventListener("webglcontextlost", handleContextLost);
         canvas.removeEventListener("webglcontextrestored", handleContextRestored);
