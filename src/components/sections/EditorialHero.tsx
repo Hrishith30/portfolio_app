@@ -28,34 +28,35 @@ const PORTRAIT_CORNERS = [
 
 const HEART_PULSE_TIMES = [0, 0.14, 0.28, 0.42, 0.64, 1];
 
-const PRIMARY_WAVE_A = "M0 510 C320 430, 560 585, 890 465 C1120 382, 1280 415, 1440 355";
-const PRIMARY_WAVE_B = "M0 466 C345 556, 595 398, 915 516 C1145 572, 1295 362, 1440 426";
-const HORIZON_FILL_A = `${PRIMARY_WAVE_A} L1440 720 L0 720 Z`;
-const HORIZON_FILL_B = `${PRIMARY_WAVE_B} L1440 720 L0 720 Z`;
-
 const HERO_CONTOURS = [
   {
-    dA: PRIMARY_WAVE_A,
-    dB: PRIMARY_WAVE_B,
+    d: "M-80 510 C280 430, 560 585, 920 465 C1180 382, 1340 415, 1540 355",
     strokeClass: "stroke-cobalt/25 dark:stroke-[#809BFF]/25",
     strokeWidth: 1.4,
+    dy: 18,
+    dx: 18,
     duration: 9,
   },
   {
-    dA: "M0 468 C350 388, 595 540, 915 418 C1145 330, 1295 362, 1440 302",
-    dB: "M0 428 C375 512, 620 358, 945 468 C1170 520, 1305 312, 1440 382",
+    d: "M-80 468 C310 388, 595 540, 945 418 C1205 330, 1355 362, 1540 302",
     strokeClass: "stroke-ink/[0.11] dark:stroke-white/[0.09]",
     strokeWidth: 1.1,
+    dy: -16,
+    dx: -20,
     duration: 11.5,
   },
   {
-    dA: "M0 556 C300 482, 540 628, 870 512 C1100 432, 1270 462, 1440 404",
-    dB: "M0 518 C320 604, 565 446, 890 562 C1120 612, 1280 412, 1440 466",
+    d: "M-80 556 C260 482, 540 628, 900 512 C1160 432, 1330 462, 1540 404",
     strokeClass: "stroke-vermilion/20 dark:stroke-[#FF8562]/18",
     strokeWidth: 1,
+    dy: 14,
+    dx: -16,
     duration: 7.8,
   },
 ] as const;
+
+const HORIZON_FILL_PATH =
+  "M-80 510 C280 430, 560 585, 920 465 C1180 382, 1340 415, 1540 355 L1540 760 L-80 760 Z";
 
 const MARQUEE_ITEMS = [
   { label: "GenAI & LLM Agents", dotColor: "#2F4AE0" },
@@ -76,9 +77,9 @@ function VelocityMarquee() {
   const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 360 });
   const velocityFactor = useTransform(smoothVelocity, [0, 1200], [0, 3.2], { clamp: false });
   const directionFactor = useRef<number>(1);
+  const prefersReduced = useReducedMotion();
 
   useAnimationFrame((_, delta) => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
     const clampedDelta = Math.min(delta, 50) / 1000;
@@ -133,7 +134,7 @@ function VelocityMarquee() {
 export function EditorialHero() {
   const heroRef = useRef<HTMLElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
-  const heroInView = useInView(leftColRef, { once: false, amount: 0.18 });
+  const heroInView = useInView(leftColRef, { once: false, amount: "some" });
   const reduceMotion = useReducedMotion();
   const [preloaderDone, setPreloaderDone] = useState(false);
 
@@ -178,65 +179,83 @@ export function EditorialHero() {
       ref={heroRef}
       className="relative flex scroll-mt-24 min-h-[calc(100dvh-64px)] sm:min-h-[calc(100dvh-84px)] flex-col justify-between overflow-x-clip bg-stone text-ink"
     >
-      {/* Sculpted dual-tone ambient light wash (clearly visible depth in both Light and Dark modes) */}
+      {/* Sculpted dual-tone ambient light wash (GPU radial gradients without mobile filter-blur stalls) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[0%] h-[540px] w-[540px] rounded-full bg-cobalt/[0.15] blur-[100px] dark:bg-cobalt/[0.22]"
+        className="pointer-events-none absolute inset-0 dark:hidden"
+        style={{
+          backgroundImage:
+            "radial-gradient(640px 520px at 88% 12%, rgba(47, 74, 224, 0.14), transparent 70%), radial-gradient(480px 400px at 6% 88%, rgba(212, 76, 39, 0.085), transparent 72%)",
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[6%] -left-24 h-[420px] w-[420px] rounded-full bg-vermilion/[0.09] blur-[100px] dark:bg-vermilion/[0.11]"
+        className="pointer-events-none absolute inset-0 hidden dark:block"
+        style={{
+          backgroundImage:
+            "radial-gradient(640px 520px at 88% 12%, rgba(47, 74, 224, 0.21), transparent 70%), radial-gradient(480px 400px at 6% 88%, rgba(212, 76, 39, 0.11), transparent 72%)",
+        }}
       />
 
-      {/* Sweeping mountain-ridge / vector manifold elevation horizon & contour ribbons */}
-      <svg
+      {/* GPU-composited contour ribbons & horizon band */}
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 720"
-        fill="none"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <defs>
-          <linearGradient id="hero-horizon-fill-light" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.58" />
-            <stop offset="100%" stopColor="#DCE3F2" stopOpacity="0.34" />
-          </linearGradient>
-          <linearGradient id="hero-horizon-fill-dark" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#090B12" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#05060A" stopOpacity="0.92" />
-          </linearGradient>
-        </defs>
+        <motion.svg
+          viewBox="-80 0 1620 760"
+          fill="none"
+          preserveAspectRatio="none"
+          animate={reduceMotion ? undefined : { y: [-12, 12], x: [-12, 12] }}
+          transition={{ duration: 9, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }}
+          className="absolute -inset-6 h-[calc(100%+48px)] w-[calc(100%+48px)] will-change-transform"
+        >
+          <defs>
+            <linearGradient id="hero-horizon-fill-light" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#DCE3F2" stopOpacity="0.34" />
+            </linearGradient>
+            <linearGradient id="hero-horizon-fill-dark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#090B12" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#05060A" stopOpacity="0.92" />
+            </linearGradient>
+          </defs>
+          <path d={HORIZON_FILL_PATH} fill="url(#hero-horizon-fill-light)" className="dark:hidden" />
+          <path d={HORIZON_FILL_PATH} fill="url(#hero-horizon-fill-dark)" className="hidden dark:block" />
+          <path
+            d={HERO_CONTOURS[0].d}
+            className={HERO_CONTOURS[0].strokeClass}
+            strokeWidth={HERO_CONTOURS[0].strokeWidth}
+          />
+        </motion.svg>
 
-        <motion.path
-          initial={{ d: HORIZON_FILL_A }}
-          animate={reduceMotion ? { d: HORIZON_FILL_A } : { d: [HORIZON_FILL_A, HORIZON_FILL_B] }}
-          transition={{ duration: 9, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }}
-          fill="url(#hero-horizon-fill-light)"
-          className="dark:hidden"
-        />
-        <motion.path
-          initial={{ d: HORIZON_FILL_A }}
-          animate={reduceMotion ? { d: HORIZON_FILL_A } : { d: [HORIZON_FILL_A, HORIZON_FILL_B] }}
-          transition={{ duration: 9, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }}
-          fill="url(#hero-horizon-fill-dark)"
-          className="hidden dark:block"
-        />
-        {HERO_CONTOURS.map((contour, idx) => (
-          <motion.path
+        {HERO_CONTOURS.slice(1).map((contour, idx) => (
+          <motion.svg
             key={idx}
-            initial={{ d: contour.dA }}
-            animate={reduceMotion ? { d: contour.dA } : { d: [contour.dA, contour.dB] }}
+            viewBox="-80 0 1620 760"
+            fill="none"
+            preserveAspectRatio="none"
+            animate={
+              reduceMotion
+                ? undefined
+                : { y: [-contour.dy, contour.dy], x: [-contour.dx, contour.dx] }
+            }
             transition={{
               duration: contour.duration,
               ease: "easeInOut",
               repeat: Infinity,
               repeatType: "mirror",
             }}
-            className={contour.strokeClass}
-            strokeWidth={contour.strokeWidth}
-          />
+            className="absolute -inset-6 h-[calc(100%+48px)] w-[calc(100%+48px)] will-change-transform"
+          >
+            <path
+              d={contour.d}
+              className={contour.strokeClass}
+              strokeWidth={contour.strokeWidth}
+            />
+          </motion.svg>
         ))}
-      </svg>
+      </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-6 py-2.5 sm:px-10 sm:py-4 lg:px-14 lg:py-5">
         <div className="grid w-full grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">

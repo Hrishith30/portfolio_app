@@ -7,7 +7,7 @@ import { MagneticButton } from "@/components/motion/Magnetic";
 import { scrollToSection } from "@/lib/scroll";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const VIEWPORT = { once: false, amount: 0.22 } as const;
+const VIEWPORT = { once: false, amount: "some" } as const;
 
 interface MetricSpec {
   keyframes: [number, number, number, number];
@@ -43,7 +43,7 @@ function formatMetric(value: number, showPlus?: boolean) {
 
 function KineticMetrics() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: false, amount: 0.25 });
+  const inView = useInView(ref, { once: false, amount: "some" });
   const [values, setValues] = useState<[number, number, number]>([92, 15, -50]);
 
   useEffect(() => {
@@ -79,7 +79,7 @@ function KineticMetrics() {
   }, [inView]);
 
   return (
-    <div ref={ref} className="font-display text-2xl font-bold text-[#F5B841] tabular-nums">
+    <div ref={ref} className="font-display text-xl sm:text-2xl font-bold text-[#F5B841] tabular-nums">
       {METRICS.map((spec, idx) => (
         <span key={idx}>
           {idx > 0 ? " · " : ""}
@@ -94,7 +94,7 @@ export function ManifestoSection() {
   const headlineRef = useRef<HTMLParagraphElement>(null);
   const headlineInView = useInView(headlineRef, {
     once: false,
-    amount: 0.2,
+    amount: "some",
   });
 
   const words = PROFILE.manifestoLead.split(" ");
@@ -167,13 +167,13 @@ export function ManifestoSection() {
                 className="absolute inset-x-0 top-0 h-px origin-left bg-dark-hairline"
               />
 
-              <div className="flex items-center justify-between gap-6">
+              <div className="flex flex-col items-start gap-6 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={VIEWPORT}
                   transition={{ duration: 0.6, delay: 0.16, ease: EASE_OUT }}
-                  className="space-y-1"
+                  className="space-y-1 min-w-0"
                 >
                   <KineticMetrics />
                   <p className="text-xs text-chalk-muted">
