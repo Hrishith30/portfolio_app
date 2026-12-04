@@ -152,7 +152,7 @@ export function EditorialHero() {
 
     const onPreloaderExit = () => setPreloaderDone(true);
     window.addEventListener("hm-preloader-exit", onPreloaderExit);
-    const fallbackTimer = setTimeout(() => setPreloaderDone(true), 1350);
+    const fallbackTimer = setTimeout(() => setPreloaderDone(true), 4600);
 
     return () => {
       window.removeEventListener("hm-preloader-exit", onPreloaderExit);

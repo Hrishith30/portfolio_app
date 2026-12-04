@@ -192,7 +192,7 @@ export function PortraitShaderCanvas() {
         if (assembleStartMs === null && isVisible && uniforms.uHasTex.value > 0.5) {
           assembleStartMs = performance.now();
         }
-      }, 1350);
+      }, 4600);
 
       let loadedTex: THREE.Texture | null = null;
       loader.load(PORTRAIT_SRC, (texture) => {
