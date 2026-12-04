@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Editorial Studio Color Rhythm System
+ * Alternating cool architectural mineral mist (#EAEEF3), deep ink-navy (#151B2B),
+ * crisp studio porcelain (#F5F7FA), muted slate mist (#DFE5ED), and matte charcoal (#15161A)
+ * paired with vivid domain canvases (Klein Cobalt, Crimson, Emerald, Ochre).
+ */
+
+:root {
+  color-scheme: light;
+  --color-stone: #eaeef3;
+  --color-ivory: #f5f7fa;
+  --color-sage-stone: #dfe5ed;
+  --color-navy: #151b2b;
+  --color-ink: #13161f;
+  --color-ink-muted: #4c5362;
+  --color-ink-subtle: #6e7687;
+  --color-hairline: rgba(19, 22, 31, 0.14);
+  --color-hairline-strong: rgba(19, 22, 31, 0.28);
+
+  --color-charcoal: #15161a;
+  --color-charcoal-2: #1f2229;
+  --color-chalk: #f4f6fa;
+  --color-chalk-muted: #b1b7c4;
+  --color-dark-hairline: rgba(244, 246, 250, 0.16);
+
+  --color-cobalt: #2f4ae0;
+  --color-cobalt-deep: #2238b8;
+  --color-vermilion: #d44c27;
+  --color-jade: #167a5b;
+  --color-ochre: #c97a16;
+
+  --color-accent-cobalt: #2f4ae0;
+  --color-accent-ochre: #c97a16;
+  --color-accent-jade: #167a5b;
+  --color-accent-vermilion: #d44c27;
+  --color-proj-cobalt: #3c54d4;
+  --color-proj-jade: #2f6b55;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-stone: #000000;
+  --color-ivory: #08080a;
+  --color-sage-stone: #0b0b0e;
+  --color-navy: #0e0e12;
+  --color-ink: #fafafa;
+  --color-ink-muted: #a1a1aa;
+  --color-ink-subtle: #71717a;
+  --color-hairline: rgba(255, 255, 255, 0.11);
+  --color-hairline-strong: rgba(255, 255, 255, 0.22);
+
+  --color-charcoal: #000000;
+  --color-charcoal-2: #0c0c10;
+  --color-chalk: #fafafa;
+  --color-chalk-muted: #a1a1aa;
+  --color-dark-hairline: rgba(255, 255, 255, 0.14);
+
+  --color-accent-cobalt: #809bff;
+  --color-accent-ochre: #fbbf24;
+  --color-accent-jade: #34d399;
+  --color-accent-vermilion: #ff7a59;
+  --color-proj-cobalt: #809bff;
+  --color-proj-jade: #34d399;
+}
+
+@theme inline {
+  --color-stone: var(--color-stone);
+  --color-ivory: var(--color-ivory);
+  --color-sage-stone: var(--color-sage-stone);
+  --color-navy: var(--color-navy);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-ink-subtle: var(--color-ink-subtle);
+  --color-hairline: var(--color-hairline);
+  --color-hairline-strong: var(--color-hairline-strong);
+
+  --color-charcoal: var(--color-charcoal);
+  --color-charcoal-2: var(--color-charcoal-2);
+  --color-chalk: var(--color-chalk);
+  --color-chalk-muted: var(--color-chalk-muted);
+  --color-dark-hairline: var(--color-dark-hairline);
+
+  --color-cobalt: var(--color-cobalt);
+  --color-cobalt-deep: var(--color-cobalt-deep);
+  --color-vermilion: var(--color-vermilion);
+  --color-jade: var(--color-jade);
+  --color-ochre: var(--color-ochre);
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ibm-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+  scrollbar-color: rgba(22, 23, 26, 0.35) var(--color-ivory);
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--color-stone);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: clip;
+  caret-color: var(--color-cobalt);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-cobalt);
+  color: var(--color-chalk);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+.contact-field {
+  color-scheme: dark;
+}
+
+.contact-field:-webkit-autofill,
+.contact-field:-webkit-autofill:hover,
+.contact-field:-webkit-autofill:focus,
+.contact-field:-webkit-autofill:active,
+.contact-field:autofill,
+.contact-field:autofill:hover,
+.contact-field:autofill:focus {
+  -webkit-text-fill-color: var(--color-chalk) !important;
+  color: var(--color-chalk) !important;
+  caret-color: var(--color-chalk) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-charcoal) inset, var(--tw-ring-shadow, 0 0 #0000) !important;
+  box-shadow: 0 0 0 1000px var(--color-charcoal) inset, var(--tw-ring-shadow, 0 0 #0000) !important;
+  transition: background-color 99999s ease-out 0s, color 99999s ease-out 0s !important;
+}
