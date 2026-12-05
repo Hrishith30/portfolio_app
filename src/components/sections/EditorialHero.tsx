@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -132,6 +133,8 @@ function VelocityMarquee() {
 
 export function EditorialHero() {
   const heroRef = useRef<HTMLElement>(null);
+  const leftColRef = useRef<HTMLDivElement>(null);
+  const heroInView = useInView(leftColRef, { once: false, amount: "some" });
   const reduceMotion = useReducedMotion();
   const [preloaderDone, setPreloaderDone] = useState(false);
 
@@ -158,7 +161,7 @@ export function EditorialHero() {
     };
   }, []);
 
-  const showText = preloaderDone;
+  const showText = preloaderDone && heroInView;
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -257,7 +260,7 @@ export function EditorialHero() {
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-6 py-2.5 sm:px-10 sm:py-4 lg:px-14 lg:py-5">
         <div className="grid w-full grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Editorial Identity Column */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-8">
+          <div ref={leftColRef} className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-8">
             <div className="space-y-3 sm:space-y-5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <motion.span
@@ -267,7 +270,11 @@ export function EditorialHero() {
                       ? { opacity: 1, y: 0, scale: 1 }
                       : { opacity: 0, y: 18, scale: 0.94 }
                   }
-                  transition={{ duration: 0.55, delay: 0.04, ease: HERO_EASE }}
+                  transition={{
+                    duration: showText ? 0.45 : 0.2,
+                    delay: showText ? 0.02 : 0,
+                    ease: HERO_EASE,
+                  }}
                   className="inline-flex items-center gap-2 rounded-full bg-cobalt px-3.5 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs font-semibold text-chalk shadow-xs"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-[#4EE3B5] animate-pulse" />
@@ -280,7 +287,11 @@ export function EditorialHero() {
                       ? { opacity: 1, y: 0, scale: 1 }
                       : { opacity: 0, y: 18, scale: 0.94 }
                   }
-                  transition={{ duration: 0.55, delay: 0.11, ease: HERO_EASE }}
+                  transition={{
+                    duration: showText ? 0.45 : 0.2,
+                    delay: showText ? 0.06 : 0,
+                    ease: HERO_EASE,
+                  }}
                   className="hidden min-[440px]:inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-ivory/75 px-3 py-1 text-[11px] sm:py-1.5 font-mono font-medium text-ink-muted dark:bg-[#0B0B0F]/90"
                 >
                   <MapPin className="h-3 w-3 text-cobalt dark:text-[#809BFF]" />
@@ -295,7 +306,11 @@ export function EditorialHero() {
                     animate={
                       showText ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }
                     }
-                    transition={{ duration: 0.6, delay: 0.14, ease: HERO_EASE }}
+                    transition={{
+                      duration: showText ? 0.48 : 0.2,
+                      delay: showText ? 0.08 : 0,
+                      ease: HERO_EASE,
+                    }}
                     className="font-display text-base font-semibold tracking-tight text-ink-muted sm:text-xl"
                   >
                     {PROFILE.name}
@@ -313,8 +328,8 @@ export function EditorialHero() {
                               : { y: "115%", opacity: 0 }
                           }
                           transition={{
-                            duration: 0.65,
-                            delay: 0.18 + idx * 0.065,
+                            duration: showText ? 0.5 : 0.2,
+                            delay: showText ? 0.1 + idx * 0.045 : 0,
                             ease: HERO_EASE,
                           }}
                           className={`inline-block ${
@@ -337,7 +352,11 @@ export function EditorialHero() {
                   aria-hidden="true"
                   initial={{ scaleY: 0 }}
                   animate={showText ? { scaleY: 1 } : { scaleY: 0 }}
-                  transition={{ duration: 0.6, delay: 0.34, ease: HERO_EASE }}
+                  transition={{
+                    duration: showText ? 0.48 : 0.2,
+                    delay: showText ? 0.2 : 0,
+                    ease: HERO_EASE,
+                  }}
                   className="absolute left-0 top-0.5 bottom-0.5 w-[2px] origin-top bg-cobalt/60 dark:bg-[#809BFF]/55"
                 />
                 <motion.p
@@ -347,7 +366,11 @@ export function EditorialHero() {
                       ? { opacity: 1, x: 0, y: 0 }
                       : { opacity: 0, x: -10, y: 14 }
                   }
-                  transition={{ duration: 0.65, delay: 0.36, ease: HERO_EASE }}
+                  transition={{
+                    duration: showText ? 0.5 : 0.2,
+                    delay: showText ? 0.22 : 0,
+                    ease: HERO_EASE,
+                  }}
                   className="text-[15px] leading-snug text-ink-muted sm:text-[1.125rem] sm:leading-relaxed"
                 >
                   {PROFILE.studioLine}. Designing GenAI workflows, PyTorch models, and resilient cloud backends directly with founders and research teams.
@@ -367,7 +390,11 @@ export function EditorialHero() {
                 }
                 whileHover={{ x: 2, transition: { duration: 0.18, delay: 0 } }}
                 whileTap={{ scale: 0.97, transition: { duration: 0.1, delay: 0 } }}
-                transition={{ duration: 0.55, delay: 0.44, ease: HERO_EASE }}
+                transition={{
+                  duration: showText ? 0.45 : 0.2,
+                  delay: showText ? 0.26 : 0,
+                  ease: HERO_EASE,
+                }}
                 className="group inline-flex cursor-pointer items-center gap-2.5 sm:gap-3 rounded-full pr-2 text-[13px] sm:text-sm font-semibold text-ink transition-colors hover:text-vermilion dark:hover:text-[#FF8562]"
               >
                 <motion.span
@@ -383,7 +410,11 @@ export function EditorialHero() {
                 aria-hidden="true"
                 initial={{ scaleY: 0, opacity: 0 }}
                 animate={showText ? { scaleY: 1, opacity: 1 } : { scaleY: 0, opacity: 0 }}
-                transition={{ duration: 0.4, delay: 0.5, ease: HERO_EASE }}
+                transition={{
+                  duration: showText ? 0.35 : 0.2,
+                  delay: showText ? 0.28 : 0,
+                  ease: HERO_EASE,
+                }}
                 className="hidden sm:inline-block h-4 w-px origin-center bg-hairline-strong mx-1"
               />
 
@@ -392,7 +423,7 @@ export function EditorialHero() {
                   href: PROFILE.github,
                   label: "GitHub profile",
                   title: "GitHub",
-                  delay: 0.52,
+                  delay: 0.3,
                   extraClass: "text-[#0F1115] dark:text-white",
                   icon: <GitHubLogo className="h-full w-full" />,
                 },
@@ -400,7 +431,7 @@ export function EditorialHero() {
                   href: PROFILE.linkedin,
                   label: "LinkedIn profile",
                   title: "LinkedIn",
-                  delay: 0.58,
+                  delay: 0.34,
                   extraClass: "",
                   icon: <LinkedInLogo className="h-full w-full" />,
                 },
@@ -416,7 +447,11 @@ export function EditorialHero() {
                   animate={showText ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
                   whileHover={{ y: -2, scale: 1.08, opacity: 0.9, transition: { duration: 0.18, delay: 0 } }}
                   whileTap={{ scale: 0.94, transition: { duration: 0.1, delay: 0 } }}
-                  transition={{ duration: 0.5, delay: social.delay, ease: HERO_EASE }}
+                  transition={{
+                    duration: showText ? 0.45 : 0.2,
+                    delay: showText ? social.delay : 0,
+                    ease: HERO_EASE,
+                  }}
                   className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-md ${social.extraClass}`}
                 >
                   {social.icon}
