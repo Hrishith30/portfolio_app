@@ -78,9 +78,9 @@ export function Preloader() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.24 }}
-              className="relative z-10 flex items-center justify-center gap-3 px-6 text-center font-display text-2xl sm:text-5xl font-semibold tracking-tight"
+              className="relative z-10 flex max-w-full items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 text-center font-display text-[clamp(0.95rem,4.3vw,3rem)] font-semibold tracking-tight whitespace-nowrap"
             >
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-cobalt" />
+              <span className="h-2 w-2 sm:h-2.5 sm:w-2.5 shrink-0 rounded-full bg-cobalt" />
               <span>{GREETINGS[wordIndex]}</span>
             </motion.div>
           </AnimatePresence>
