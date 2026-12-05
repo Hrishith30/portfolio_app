@@ -262,7 +262,7 @@ export function EditorialHero() {
           {/* Left Editorial Identity Column */}
           <div ref={leftColRef} className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-8">
             <div className="space-y-3 sm:space-y-5">
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <motion.span
                   initial={{ opacity: 0, y: 18, scale: 0.94 }}
                   animate={
@@ -292,7 +292,7 @@ export function EditorialHero() {
                     delay: showText ? 0.06 : 0,
                     ease: HERO_EASE,
                   }}
-                  className="hidden min-[440px]:inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-ivory/75 px-3 py-1 text-[11px] sm:py-1.5 font-mono font-medium text-ink-muted dark:bg-[#0B0B0F]/90"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-ivory/75 px-3 py-1 text-[11px] sm:py-1.5 font-mono font-medium text-ink-muted dark:bg-[#0B0B0F]/90"
                 >
                   <MapPin className="h-3 w-3 text-cobalt dark:text-[#809BFF]" />
                   Columbia, MO
