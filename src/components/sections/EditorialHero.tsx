@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useAnimationFrame,
-  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -133,8 +132,6 @@ function VelocityMarquee() {
 
 export function EditorialHero() {
   const heroRef = useRef<HTMLElement>(null);
-  const leftColRef = useRef<HTMLDivElement>(null);
-  const heroInView = useInView(leftColRef, { once: false, amount: "some" });
   const reduceMotion = useReducedMotion();
   const [preloaderDone, setPreloaderDone] = useState(false);
 
@@ -161,7 +158,7 @@ export function EditorialHero() {
     };
   }, []);
 
-  const showText = preloaderDone && heroInView;
+  const showText = preloaderDone;
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -260,7 +257,7 @@ export function EditorialHero() {
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-6 py-2.5 sm:px-10 sm:py-4 lg:px-14 lg:py-5">
         <div className="grid w-full grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Editorial Identity Column */}
-          <div ref={leftColRef} className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-8">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-8">
             <div className="space-y-3 sm:space-y-5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <motion.span
@@ -417,10 +414,10 @@ export function EditorialHero() {
                   title={social.title}
                   initial={{ opacity: 0, y: 14 }}
                   animate={showText ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                  whileHover={{ y: -2, scale: 1.08, transition: { duration: 0.18, delay: 0 } }}
+                  whileHover={{ y: -2, scale: 1.08, opacity: 0.9, transition: { duration: 0.18, delay: 0 } }}
                   whileTap={{ scale: 0.94, transition: { duration: 0.1, delay: 0 } }}
                   transition={{ duration: 0.5, delay: social.delay, ease: HERO_EASE }}
-                  className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-md transition-opacity hover:opacity-90 ${social.extraClass}`}
+                  className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-md ${social.extraClass}`}
                 >
                   {social.icon}
                 </motion.a>
