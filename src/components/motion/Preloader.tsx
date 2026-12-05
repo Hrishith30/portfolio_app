@@ -10,6 +10,7 @@ const GREETINGS = [
 
 const WORD_DURATION_MS = 2000;
 const TOTAL_PRELOADER_MS = WORD_DURATION_MS * GREETINGS.length;
+const CURTAIN_CLEAR_MS = 380;
 
 /**
  * Editorial opening curtain with animated SVG bottom bezier sweep.
@@ -40,15 +41,18 @@ export function Preloader() {
 
     const t1 = setTimeout(() => setWordIndex(1), WORD_DURATION_MS);
     const t2 = setTimeout(() => {
-      win.__hmPreloaderOpen = false;
-      window.dispatchEvent(new Event("hm-preloader-exit"));
       setVisible(false);
     }, TOTAL_PRELOADER_MS);
+    const t3 = setTimeout(() => {
+      win.__hmPreloaderOpen = false;
+      window.dispatchEvent(new Event("hm-preloader-exit"));
+    }, TOTAL_PRELOADER_MS + CURTAIN_CLEAR_MS);
 
     return () => {
       cancelAnimationFrame(initRaf);
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
       win.__hmPreloaderOpen = false;
     };
   }, []);

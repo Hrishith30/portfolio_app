@@ -16,7 +16,7 @@ import {
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { PortraitShaderCanvas } from "@/components/graphics/PortraitShaderCanvas";
-import { GitHubLogo, LinkedInLogo } from "@/components/ui/SocialLogos";
+import { CureCultureEmblem, GitHubLogo, LinkedInLogo } from "@/components/ui/SocialLogos";
 import { scrollToSection } from "@/lib/scroll";
 
 const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -153,7 +153,7 @@ export function EditorialHero() {
 
     const onPreloaderExit = () => setPreloaderDone(true);
     window.addEventListener("hm-preloader-exit", onPreloaderExit);
-    const fallbackTimer = setTimeout(() => setPreloaderDone(true), 4600);
+    const fallbackTimer = setTimeout(() => setPreloaderDone(true), 5000);
 
     return () => {
       window.removeEventListener("hm-preloader-exit", onPreloaderExit);
@@ -275,10 +275,10 @@ export function EditorialHero() {
                     delay: showText ? 0.02 : 0,
                     ease: HERO_EASE,
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-cobalt px-3.5 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs font-semibold text-chalk shadow-xs"
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-ivory/75 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-ink dark:bg-[#0B0B0F]/90 dark:text-chalk"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4EE3B5] animate-pulse" />
-                  Founding Software Developer · Cure Culture
+                  <CureCultureEmblem className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0" />
+                  <span>Founding Software Developer · Cure Culture</span>
                 </motion.span>
                 <motion.span
                   initial={{ opacity: 0, y: 18, scale: 0.94 }}

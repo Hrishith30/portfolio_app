@@ -292,7 +292,7 @@ export function PortraitShaderCanvas() {
           assembleStartMs = performance.now();
         }
         ensureLoopRunning();
-      }, 4600);
+      }, 5000);
 
       const handleContextLost = (e: Event) => {
         e.preventDefault();

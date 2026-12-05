@@ -25,3 +25,33 @@ export function LinkedInLogo(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/**
+ * Official circular Cure Culture brand icon matching cure-culture.com SVG path and gradient stops.
+ */
+export function CureCultureEmblem(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="18 4.5 199 199" aria-hidden="true" {...props}>
+      <defs>
+        <linearGradient
+          id="cure-culture-emblem-grad"
+          x1="18.5"
+          y1="104"
+          x2="216.5"
+          y2="104"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#2dbbad" />
+          <stop offset="0.5" stopColor="#1c70a4" />
+          <stop offset="1" stopColor="#223f99" />
+        </linearGradient>
+      </defs>
+      <circle cx="117.5" cy="104" r="99" fill="url(#cure-culture-emblem-grad)" />
+      <path
+        d="M 106 131.13 L 98 131.26 L 87 129.28 L 78 125.16 L 74 122.11 L 67.63 115 L 64.65 110 L 60.7 98 L 59.83 91 L 59.73 82 L 60.68 73 L 63.6 63 L 67.65 55 L 71.54 50 L 79 43.76 L 85 40.66 L 88 39.73 L 99 37.71 L 105 37.7 L 113 38.84 L 120 40.74 L 127 44.49 L 132 48.83 L 136.46 55 L 138.28 59 L 140.34 67 L 140 68.45 L 126 68.54 L 125 67.86 L 122.46 61 L 118 55.57 L 111 51.76 L 105 50.71 L 100 50.79 L 95 51.57 L 88 54.6 L 83.92 58 L 79.68 64 L 77.56 69 L 75.79 77 L 75.32 86 L 75.76 93 L 77.65 101 L 80.59 107 L 84 111.47 L 89 115.35 L 93 117.17 L 98 118.27 L 104 118.38 L 110 117.15 L 116 114.34 L 120 110.64 L 123.07 106 L 126 96.86 L 140 96.59 L 140.58 97 L 140.43 100 L 137.2 110 L 134.41 115 L 129.58 121 L 124 125.48 L 119 128.13 L 112 130.24 Z M 139 170.04 L 131 170.31 L 123 169.29 L 119 168.28 L 111 164.45 L 106 160.41 L 100.77 154 L 96.84 146 L 94.75 138 L 95 135.71 L 109 135.8 L 111.69 144 L 116 150.56 L 119 153.26 L 122.24 155 L 126 156.43 L 131 157.42 L 138 157.24 L 142 156.26 L 147 154.02 L 151.73 150 L 155.41 145 L 158.27 138 L 159.26 134 L 159.88 125 L 159.21 114 L 158.32 110 L 155.07 102 L 151.3 97 L 147 93.55 L 143 91.54 L 138 90.31 L 131 89.82 L 125 90.62 L 122 91.59 L 115.8 96 L 111.76 102 L 110 107.12 L 109 107.61 L 96 107.61 L 95.1 107 L 95.69 102 L 97.85 96 L 99.91 92 L 104 87.04 L 108 83.66 L 113 80.86 L 123 77.67 L 134 76.68 L 143 77.7 L 150 79.67 L 157.93 84 L 165.31 91 L 169.29 97 L 172.38 104 L 174.34 112 L 175.46 122 L 175.11 132 L 173.25 142 L 168.27 153 L 162.46 160 L 157 164.35 L 149 168.12 Z"
+        fill="#ffffff"
+        fillRule="evenodd"
+      />
+    </svg>
+  );
+}
