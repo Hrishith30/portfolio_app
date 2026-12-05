@@ -89,13 +89,13 @@ export function EditorialHeader() {
     "group flex cursor-pointer items-center gap-2 sm:gap-2.5 rounded-full pr-1 sm:pr-2 whitespace-nowrap";
 
   return (
-    <header className="sticky top-0 z-40 flex h-[64px] sm:h-[84px] w-full items-center pointer-events-none">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-[64px] sm:h-[84px] w-full items-center pointer-events-none">
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-10 lg:px-14">
         <div
           className={`pointer-events-auto flex w-full items-center justify-between gap-2 rounded-full border px-2.5 py-1.5 sm:px-4 sm:py-2 transition-[background-color,border-color,box-shadow] duration-300 ${
             scrolled
               ? "border-ink/20 bg-ivory/92 backdrop-blur-xl shadow-[0_14px_34px_-10px_rgba(21,27,43,0.22),0_2px_8px_-2px_rgba(21,27,43,0.10),inset_0_1px_0_rgba(255,255,255,0.75)] dark:border-white/15 dark:bg-[#0D0D10]/90 dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)]"
-              : "border-hairline-strong/75 bg-ivory/78 backdrop-blur-md shadow-[0_4px_14px_-6px_rgba(22,23,26,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-white/14 dark:bg-[#0A0A0D]/85 dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)]"
+              : "border-hairline-strong/70 bg-ivory/65 backdrop-blur-md shadow-[0_4px_14px_-6px_rgba(22,23,26,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-white/14 dark:bg-[#0A0A0D]/58 dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]"
           }`}
         >
           <Magnetic strength={0.14} className="self-center">

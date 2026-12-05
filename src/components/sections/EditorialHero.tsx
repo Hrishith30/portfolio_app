@@ -175,15 +175,15 @@ export function EditorialHero() {
     <section
       id="top"
       ref={heroRef}
-      className="relative flex scroll-mt-24 min-h-[calc(100dvh-64px)] sm:min-h-[calc(100dvh-84px)] flex-col justify-between overflow-x-clip bg-stone text-ink"
+      className="relative flex scroll-mt-24 min-h-[100dvh] pt-[64px] sm:pt-[84px] flex-col justify-between overflow-x-clip bg-stone text-ink"
     >
-      {/* Sculpted dual-tone ambient light wash (GPU radial gradients without mobile filter-blur stalls) */}
+      {/* Sculpted dual-tone ambient light wash (extends continuously from y=0 behind the floating navbar) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 dark:hidden"
         style={{
           backgroundImage:
-            "radial-gradient(640px 520px at 88% 12%, rgba(47, 74, 224, 0.14), transparent 70%), radial-gradient(480px 400px at 6% 88%, rgba(212, 76, 39, 0.085), transparent 72%)",
+            "radial-gradient(760px 560px at 86% 10%, rgba(47, 74, 224, 0.14), transparent 72%), radial-gradient(560px 380px at 14% 6%, rgba(47, 74, 224, 0.055), transparent 74%), radial-gradient(480px 400px at 6% 88%, rgba(212, 76, 39, 0.085), transparent 72%)",
         }}
       />
       <div
@@ -191,7 +191,7 @@ export function EditorialHero() {
         className="pointer-events-none absolute inset-0 hidden dark:block"
         style={{
           backgroundImage:
-            "radial-gradient(640px 520px at 88% 12%, rgba(47, 74, 224, 0.21), transparent 70%), radial-gradient(480px 400px at 6% 88%, rgba(212, 76, 39, 0.11), transparent 72%)",
+            "radial-gradient(760px 560px at 86% 10%, rgba(47, 74, 224, 0.22), transparent 72%), radial-gradient(560px 380px at 14% 6%, rgba(47, 74, 224, 0.08), transparent 74%), radial-gradient(480px 400px at 6% 88%, rgba(212, 76, 39, 0.11), transparent 72%)",
         }}
       />
 
