@@ -6,6 +6,7 @@ import { Check, Copy } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { ContactForm } from "@/components/sections/ContactForm";
+import { GitHubLogo, LinkedInLogo } from "@/components/ui/SocialLogos";
 import { scrollToSection } from "@/lib/scroll";
 
 /**
@@ -138,27 +139,31 @@ export function CurvedContactFooter() {
             <p className="mt-1 font-mono text-chalk tabular-nums">{localClock}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-sm text-chalk">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-chalk">
             <a
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cobalt transition"
+              aria-label="GitHub profile"
+              title="GitHub"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white transition-transform hover:scale-110 hover:opacity-90"
             >
-              GitHub
+              <GitHubLogo className="h-full w-full" />
             </a>
             <a
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cobalt transition"
+              aria-label="LinkedIn profile"
+              title="LinkedIn"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm transition-transform hover:scale-110 hover:opacity-90"
             >
-              LinkedIn
+              <LinkedInLogo className="h-full w-full" />
             </a>
             <button
               type="button"
               onClick={() => scrollToSection("top")}
-              className="cursor-pointer text-chalk-muted hover:text-chalk transition"
+              className="ml-2 cursor-pointer text-chalk-muted hover:text-chalk transition"
             >
               Back to top
             </button>

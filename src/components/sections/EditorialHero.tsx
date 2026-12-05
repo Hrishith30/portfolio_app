@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -12,18 +13,19 @@ import {
   useTransform,
   useVelocity,
 } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowDownRight, MapPin } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { PortraitShaderCanvas } from "@/components/graphics/PortraitShaderCanvas";
+import { GitHubLogo, LinkedInLogo } from "@/components/ui/SocialLogos";
 import { scrollToSection } from "@/lib/scroll";
 
 const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const PORTRAIT_CORNERS = [
-  "-left-2 -top-2 border-l-2 border-t-2",
-  "-right-2 -top-2 border-r-2 border-t-2",
-  "-left-2 -bottom-2 border-l-2 border-b-2",
-  "-right-2 -bottom-2 border-r-2 border-b-2",
+  { pos: "-left-1.5 -top-1.5 sm:-left-2 sm:-top-2 border-l-2 border-t-2", dx: -1, dy: -1 },
+  { pos: "-right-1.5 -top-1.5 sm:-right-2 sm:-top-2 border-r-2 border-t-2", dx: 1, dy: -1 },
+  { pos: "-left-1.5 -bottom-1.5 sm:-left-2 sm:-bottom-2 border-l-2 border-b-2", dx: -1, dy: 1 },
+  { pos: "-right-1.5 -bottom-1.5 sm:-right-2 sm:-bottom-2 border-r-2 border-b-2", dx: 1, dy: 1 },
 ] as const;
 
 const HERO_CONTOURS = [
@@ -388,34 +390,41 @@ export function EditorialHero() {
                 className="hidden sm:inline-block h-4 w-px origin-center bg-hairline-strong mx-1"
               />
 
-              <motion.a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 14 }}
-                animate={showText ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                whileHover={{ y: -2, transition: { duration: 0.18, delay: 0 } }}
-                whileTap={{ scale: 0.96, transition: { duration: 0.1, delay: 0 } }}
-                transition={{ duration: 0.5, delay: 0.52, ease: HERO_EASE }}
-                className="inline-flex items-center gap-1 rounded-full border border-hairline-strong bg-ivory/75 px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-ivory dark:bg-[#0B0B0E] dark:hover:border-white/35 dark:hover:bg-[#141418]"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" />
-              </motion.a>
-              <motion.a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 14 }}
-                animate={showText ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                whileHover={{ y: -2, transition: { duration: 0.18, delay: 0 } }}
-                whileTap={{ scale: 0.96, transition: { duration: 0.1, delay: 0 } }}
-                transition={{ duration: 0.5, delay: 0.58, ease: HERO_EASE }}
-                className="inline-flex items-center gap-1 rounded-full border border-hairline-strong bg-ivory/75 px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-ivory dark:bg-[#0B0B0E] dark:hover:border-white/35 dark:hover:bg-[#141418]"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" />
-              </motion.a>
+              {[
+                {
+                  href: PROFILE.github,
+                  label: "GitHub profile",
+                  title: "GitHub",
+                  delay: 0.52,
+                  extraClass: "text-[#0F1115] dark:text-white",
+                  icon: <GitHubLogo className="h-full w-full" />,
+                },
+                {
+                  href: PROFILE.linkedin,
+                  label: "LinkedIn profile",
+                  title: "LinkedIn",
+                  delay: 0.58,
+                  extraClass: "",
+                  icon: <LinkedInLogo className="h-full w-full" />,
+                },
+              ].map((social) => (
+                <motion.a
+                  key={social.title}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  title={social.title}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={showText ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  whileHover={{ y: -2, scale: 1.08, transition: { duration: 0.18, delay: 0 } }}
+                  whileTap={{ scale: 0.94, transition: { duration: 0.1, delay: 0 } }}
+                  transition={{ duration: 0.5, delay: social.delay, ease: HERO_EASE }}
+                  className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-md transition-opacity hover:opacity-90 ${social.extraClass}`}
+                >
+                  {social.icon}
+                </motion.a>
+              ))}
             </div>
           </div>
 
@@ -431,12 +440,18 @@ export function EditorialHero() {
               transition={{ duration: 0.52, ease: HERO_EASE }}
               className="relative mx-auto w-full max-w-[540px]"
             >
-              {/* Steady Swiss architectural registration corners */}
-              {PORTRAIT_CORNERS.map((cornerClass, idx) => (
+              {/* Smoothly pulsing Swiss architectural registration corners on desktop and mobile */}
+              {PORTRAIT_CORNERS.map((corner, idx) => (
                 <span
                   key={idx}
                   aria-hidden="true"
-                  className={`pointer-events-none hidden sm:block absolute h-3 w-3 ${cornerClass} border-cobalt/75 dark:border-[#809BFF]/80`}
+                  style={
+                    {
+                      "--corner-dx": corner.dx,
+                      "--corner-dy": corner.dy,
+                    } as CSSProperties
+                  }
+                  className={`pointer-events-none block absolute h-3 w-3 sm:h-3.5 sm:w-3.5 ${corner.pos} border-cobalt/85 dark:border-[#809BFF]/90 portrait-corner-pulse`}
                 />
               ))}
 
